@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, screen, fireEvent } from '@vtex/test-tools/react'
+import { render, screen, fireEvent, act } from '@vtex/test-tools/react'
 import { ToastContext } from '@vtex/styleguide/lib/ToastProvider'
 
 import QuantitySelector from '../QuantitySelector'
@@ -252,5 +252,106 @@ describe('<QuantitySelector />', () => {
 
     expect(showToast).not.toHaveBeenCalled()
     expect(onChange).toHaveBeenCalledWith(0)
+  })
+
+  describe('input typing', () => {
+    beforeEach(() => {
+      jest.useFakeTimers()
+    })
+
+    afterEach(() => {
+      jest.useRealTimers()
+    })
+
+    it('should update the cart once, after the user stops typing', () => {
+      const onChange = jest.fn()
+
+      render(
+        <QuantitySelector id="1" value={10} maxValue={50} onChange={onChange} />
+      )
+
+      const [input] = screen.getAllByRole('textbox')
+
+      fireEvent.change(input, { target: { value: '2' } })
+      fireEvent.change(input, { target: { value: '25' } })
+
+      expect(onChange).not.toHaveBeenCalled()
+      expect(input).toHaveValue('25')
+
+      act(() => {
+        jest.advanceTimersByTime(500)
+      })
+
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(onChange).toHaveBeenLastCalledWith(25)
+    })
+
+    it('should not remove the item when the field is emptied', () => {
+      const onChange = jest.fn()
+
+      render(
+        <QuantitySelector id="1" value={12} maxValue={50} onChange={onChange} />
+      )
+
+      const [input] = screen.getAllByRole('textbox')
+
+      fireEvent.change(input, { target: { value: '' } })
+
+      act(() => {
+        jest.advanceTimersByTime(500)
+      })
+
+      fireEvent.blur(input)
+
+      expect(onChange).not.toHaveBeenCalled()
+      expect(input).toHaveValue('12')
+    })
+
+    it('should keep the typed text in the field after the value is sent', () => {
+      const onChange = jest.fn()
+
+      render(
+        <QuantitySelector
+          id="1"
+          value={20}
+          maxValue={50}
+          onChange={onChange}
+          unitMultiplier={0.5}
+          measurementUnit="kg"
+        />
+      )
+
+      const [input] = screen.getAllByRole('textbox')
+
+      fireEvent.focus(input)
+      fireEvent.change(input, { target: { value: '1,' } })
+
+      act(() => {
+        jest.advanceTimersByTime(500)
+      })
+
+      expect(onChange).toHaveBeenLastCalledWith(2)
+      expect(input).toHaveValue('1,')
+    })
+
+    it('should send the value once when leaving the field before the pause', () => {
+      const onChange = jest.fn()
+
+      render(
+        <QuantitySelector id="1" value={10} maxValue={50} onChange={onChange} />
+      )
+
+      const [input] = screen.getAllByRole('textbox')
+
+      fireEvent.change(input, { target: { value: '25' } })
+      fireEvent.blur(input)
+
+      act(() => {
+        jest.advanceTimersByTime(500)
+      })
+
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(onChange).toHaveBeenLastCalledWith(25)
+    })
   })
 })

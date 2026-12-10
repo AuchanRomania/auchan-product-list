@@ -322,6 +322,8 @@ In order to customize the `product-list` configuration, copy the code above, pas
 | `mode`                 | `enum` | Type of quantity selector input. Possible values are `default`, and `stepper`. In the default mode, the quantity stepper will initially render a dropdown component, and after the quantity exceeds 10, it will switch to an input. The stepper mode will always render a numeric stepper component. | `default`        |
 | `quantitySelectorStep` | `enum` | Defines how the number of products that have unitMultiplier will work. Possible values are: `singleUnit` (the quantity will be not affected with the unitMultiplier), and `unitMultiplier` (the quantity will be affected with the unitMultiplier).                                                  | `unitMultiplier` |
 
+In the `default` mode, the input does not update the cart on every keystroke. The typed value is validated (minimum, maximum, unit multiplier) and sent once, 500 ms after the last keystroke or when the input loses focus. An empty input sends nothing and, on blur, shows the cart quantity again.
+
 ## Customization
 
 To apply CSS customizations to this and other blocks, follow the instructions in [Using CSS Handles for store customization](https://developers.vtex.com/docs/guides/vtex-io-documentation-using-css-handles-for-store-customization).

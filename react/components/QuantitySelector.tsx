@@ -1,5 +1,5 @@
 import type { ComponentProps, FC } from 'react'
-import React, { useState, Fragment, useEffect } from 'react'
+import React, { useState, Fragment, useEffect, useRef } from 'react'
 import type { IntlShape } from 'react-intl'
 import { defineMessages, useIntl } from 'react-intl'
 import { Dropdown, Input } from 'vtex.styleguide'
@@ -29,6 +29,7 @@ const messages = defineMessages({
 
 const MAX_DROPDOWN_VALUE = 10
 const MAX_INPUT_LENGTH = 5
+const INPUT_DEBOUNCE_MS = 500
 
 /* eslint-disable @typescript-eslint/no-shadow */
 const enum SelectorType {
@@ -150,27 +151,48 @@ const QuantitySelector: FC<Props> = ({
     onChange(validatedValue)
   }
 
+  const debounceTimeout = useRef<number>()
+
   const handleInputChange: ComponentProps<'input'>['onChange'] = (event) => {
-    setTimeout(() => {
-      if (event.target.value === '') {
-        setDisplayValue('1')
-      }     
-    }, 300)
-    onChange(Number(event.target.value));    
+    const inputValue = event.target.value
+
+    setDisplayValue(inputValue)
+    window.clearTimeout(debounceTimeout.current)
+
+    if (inputValue === '') {
+      return
+    }
+
+    // Sends only to the cart; the field keeps what the user is typing.
+    // Not cleared on unmount: a value typed just before the minicart closes still reaches the cart
+    debounceTimeout.current = window.setTimeout(() => {
+      const { validatedValue } = getUpdatedValue({
+        value: inputValue,
+        unitMultiplier,
+      })
+
+      onChange(validatedValue)
+    }, INPUT_DEBOUNCE_MS)
   }
 
   const handleInputBlur = () => {
     setInputFocused(false)
+    window.clearTimeout(debounceTimeout.current)
 
+    // An empty field keeps the cart quantity instead of removing the item
     if (curDisplayValue === '') {
       setDisplayValue(
         intl.formatNumber(
-          parseDisplayValue({ value: '1', maxValue, unitMultiplier }),
-          {
-            useGrouping: false,
-          }
+          parseDisplayValue({
+            value: normalizedValue.toString(),
+            maxValue,
+            unitMultiplier,
+          }),
+          { useGrouping: false }
         )
       )
+
+      return
     }
 
     const { validatedValue, validatedDisplayValue } = getUpdatedValue({
@@ -192,6 +214,10 @@ const QuantitySelector: FC<Props> = ({
   }
 
   useEffect(() => {
+    if (inputFocused) {
+      return
+    }
+
     if (normalizedValue >= MAX_DROPDOWN_VALUE) {
       setSelector(SelectorType.Input)
     }
