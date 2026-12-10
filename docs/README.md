@@ -273,6 +273,8 @@ In order to customize the `product-list` configuration, copy the code above, pas
 | `lazyRenderHeight` | `number` | The height (px) of each item loading element.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `100`         |
 | `lazyRenderOffset` | `number` | The distance (px) that each item should be from the viewport at the time of its rendering.                                                                                                                                                                                                                                                                                                                                                                                                                            | `300`         |
 
+The list hides SGR guarantee lines: cart items attached to a product whose `parentAssemblyBinding` contains `GARANTIE` (for example `vtex.assembly-option.GARANTIE STICLA_GARANTIE STICLA`), the same rule as the Ollie cart.
+
 ### `message` props
 
 | Prop name | Type   | Description                                                                                                                                                                         | Default value |
