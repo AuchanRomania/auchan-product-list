@@ -1,15 +1,13 @@
 import type { ReactNode } from 'react'
-import React, { useMemo, memo, useState, useEffect } from 'react'
+import React, { useMemo, memo } from 'react'
 import { FormattedMessage } from 'react-intl'
 import type { Item } from 'vtex.checkout-graphql'
 import { useCssHandles } from 'vtex.css-handles'
-import { Spinner } from 'vtex.styleguide'
 
 import { ItemContextProvider } from './ItemContext'
 import { AVAILABLE } from './constants/Availability'
 import { CALL_CENTER_OPERATOR } from './constants/User'
 import LazyRender from './LazyRender'
-import { fetchWithRetry } from './utils/fetchWithRetry'
 
 type TotalItemsType =
   | 'total'
@@ -130,6 +128,11 @@ const countCartItems = (countMode: TotalItemsType, arr: Item[]) => {
   return arr.length
 }
 
+// SGR guarantee: a child line attached to its product, binding
+// "vtex.assembly-option.GARANTIE STICLA/DOZA/PET..." (same rule as Ollie)
+const isSgrItem = (item: Item) =>
+  /GARANTIE/i.test(item.parentAssemblyBinding ?? '')
+
 const ProductList = memo<Props>(function ProductList(props) {
   const {
     items,
@@ -146,49 +149,11 @@ const ProductList = memo<Props>(function ProductList(props) {
 
   const handles = useCssHandles(CSS_HANDLES)
 
-  const [sgrSkuIds, setSgrSkuIds] = useState<string[]>([])
-
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    let isSubscribed = true
-
-    fetchWithRetry('/auchan/v1/cart-manager/app-settings', 3, () => {
-      setLoading(false)
-    }).then((res: CartManagerResponse) => {
-      if (res && isSubscribed) {
-        try {
-          const { sgrSettings } = (res && res.data) ?? {}
-
-
-          const allSkuIds: string[] = []
-
-          Object.values(sgrSettings).forEach((sgrType) => {
-            if (sgrType && sgrType.skuIds) {
-              allSkuIds.push(...sgrType.skuIds)
-            }
-          })
-
-          setSgrSkuIds(allSkuIds)
-        } catch (error) {
-          console.error('Error in packages feature.', error)
-        }
-      }
-    })
-
-    return () => {
-      isSubscribed = false
-    }
-  }, [])
-
   const [availableItems, unavailableItems] = items
     .map((item, index) => ({ ...item, index }))
     .reduce<ItemWithIndex[][]>(
       (acc, item) => {
-        if (
-          item.productId &&
-          sgrSkuIds.includes(item.productId)
-        ) {
+        if (isSgrItem(item)) {
           return acc
         }
 
@@ -198,10 +163,6 @@ const ProductList = memo<Props>(function ProductList(props) {
       },
       [[], []]
     )
-
-  if (loading) {
-    return <Spinner />
-  }
 
   return (
     /* Replacing the outer div by a Fragment may break the layout. See PR #39. */

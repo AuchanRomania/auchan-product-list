@@ -166,4 +166,42 @@ describe('Product List', () => {
     expect(productNameLink).toHaveAttribute('href', '/pt-br/work-shirt/p')
     expect(productNameLink).toHaveClass('productName')
   })
+
+  it('should hide SGR guarantee lines attached to a product', () => {
+    const guarantee = {
+      ...items[0],
+      id: '33500002',
+      productId: '33500002',
+      name: 'GARANTIE STICLA',
+      uniqueId: 'GuaranteeUniqueId',
+      parentItemIndex: 0,
+      parentAssemblyBinding:
+        'vtex.assembly-option.GARANTIE STICLA_GARANTIE STICLA',
+    }
+
+    const otherAttachedItem = {
+      ...items[0],
+      id: '2',
+      productId: '2',
+      name: 'Attached item',
+      uniqueId: 'AttachedUniqueId',
+      parentItemIndex: 0,
+      parentAssemblyBinding: 'vtex.assembly-option.Other_Other',
+    }
+
+    const { queryByText } = render(
+      <ProductList
+        items={[items[0], guarantee, otherAttachedItem]}
+        loading={false}
+        onQuantityChange={() => {}}
+        onRemove={() => {}}
+      >
+        <ListItem />
+      </ProductList>
+    )
+
+    expect(queryByText(items[0].name as string)).toBeTruthy()
+    expect(queryByText('GARANTIE STICLA')).toBeNull()
+    expect(queryByText('Attached item')).toBeTruthy()
+  })
 })

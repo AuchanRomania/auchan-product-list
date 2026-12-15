@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Fixed
+
+- Minicart quantity text field sends one validated update after the user stops typing (500 ms) or leaves the field, instead of one per keystroke; an emptied field no longer removes the item
+- Minicart hides SGR guarantee lines by assembly binding (same rule as the Ollie cart); cart-manager settings request removed
+
 ## [0.2.0] - 2026-05-28
 
 ## [0.1.1] - 2025-12-22

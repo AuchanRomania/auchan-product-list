@@ -273,6 +273,8 @@ In order to customize the `product-list` configuration, copy the code above, pas
 | `lazyRenderHeight` | `number` | The height (px) of each item loading element.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `100`         |
 | `lazyRenderOffset` | `number` | The distance (px) that each item should be from the viewport at the time of its rendering.                                                                                                                                                                                                                                                                                                                                                                                                                            | `300`         |
 
+The list hides SGR guarantee lines: cart items attached to a product whose `parentAssemblyBinding` contains `GARANTIE` (for example `vtex.assembly-option.GARANTIE STICLA_GARANTIE STICLA`), the same rule as the Ollie cart.
+
 ### `message` props
 
 | Prop name | Type   | Description                                                                                                                                                                         | Default value |
@@ -321,6 +323,8 @@ In order to customize the `product-list` configuration, copy the code above, pas
 | ---------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
 | `mode`                 | `enum` | Type of quantity selector input. Possible values are `default`, and `stepper`. In the default mode, the quantity stepper will initially render a dropdown component, and after the quantity exceeds 10, it will switch to an input. The stepper mode will always render a numeric stepper component. | `default`        |
 | `quantitySelectorStep` | `enum` | Defines how the number of products that have unitMultiplier will work. Possible values are: `singleUnit` (the quantity will be not affected with the unitMultiplier), and `unitMultiplier` (the quantity will be affected with the unitMultiplier).                                                  | `unitMultiplier` |
+
+In the `default` mode, the input does not update the cart on every keystroke. The typed value is validated (minimum, maximum, unit multiplier) and sent once, 500 ms after the last keystroke or when the input loses focus. An empty input sends nothing and, on blur, shows the cart quantity again.
 
 ## Customization
 
